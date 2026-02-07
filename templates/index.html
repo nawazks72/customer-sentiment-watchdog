@@ -1,0 +1,1825 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customer Sentiment Watchdog - AI-Powered Sentiment Analysis</title>
+
+    <!-- SDKs & Libraries -->
+    <script src="/_sdk/element_sdk.js"></script>
+    <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.tailwindcss.com" type="text/javascript"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        body { box-sizing: border-box; }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100%;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* Navigation */
+        .navbar {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            position: fixed;
+            top: 0;
+            width: 100%;
+            z-index: 1000;
+            box-shadow: 0 2px 20px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .nav-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #4f46e5;
+            text-decoration: none;
+        }
+
+        .nav-menu {
+            display: flex;
+            list-style: none;
+            gap: 2rem;
+        }
+
+        .nav-link {
+            text-decoration: none;
+            color: #374151;
+            font-weight: 500;
+            transition: color 0.3s ease;
+            cursor: pointer;
+        }
+
+        .nav-link:hover,
+        .nav-link.active {
+            color: #4f46e5;
+        }
+
+        .mobile-menu-btn {
+            display: none;
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        /* Main Content */
+        .main-content {
+            margin-top: 80px;
+            min-height: calc(100% - 160px);
+        }
+
+        .page {
+            display: none;
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Hero Section */
+        .hero {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 6rem 0;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="grid" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M 10 0 L 0 0 0 10" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="0.5"/></pattern></defs><rect width="100" height="100" fill="url(%23grid)"/></svg>');
+            opacity: 0.3;
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 1;
+        }
+
+        .hero h1 {
+            font-size: 3.5rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            background: linear-gradient(45deg, #fff, #e0e7ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero p {
+            font-size: 1.25rem;
+            margin-bottom: 2rem;
+            opacity: 0.9;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .cta-buttons {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            text-decoration: none;
+            display: inline-block;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            font-size: 1rem;
+        }
+
+        .btn-primary {
+            background: #4f46e5;
+            color: white;
+            box-shadow: 0 4px 15px rgba(79, 70, 229, 0.4);
+        }
+
+        .btn-primary:hover {
+            background: #4338ca;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(79, 70, 229, 0.6);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-2px);
+        }
+
+        /* Content Sections */
+        .content-section {
+            padding: 4rem 0;
+            background: white;
+        }
+
+        .section-title {
+            font-size: 2.5rem;
+            font-weight: 700;
+            text-align: center;
+            margin-bottom: 3rem;
+            color: #1f2937;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-top: 3rem;
+        }
+
+        .feature-card {
+            background: white;
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+            border: 1px solid #e5e7eb;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.15);
+        }
+
+        .feature-icon {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, #4f46e5, #7c3aed);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 1rem;
+            font-size: 1.5rem;
+        }
+
+        .feature-card h3 {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: #1f2937;
+        }
+
+        .feature-card p {
+            color: #6b7280;
+            line-height: 1.6;
+        }
+
+        /* Demo Section */
+        .demo-section {
+            background: #f9fafb;
+            padding: 4rem 0;
+        }
+
+        .demo-container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .input-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: #374151;
+        }
+
+        .input-group textarea,
+        .input-group input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+
+        .input-group textarea:focus,
+        .input-group input:focus {
+            outline: none;
+            border-color: #4f46e5;
+        }
+
+        .file-upload {
+            border: 2px dashed #d1d5db;
+            border-radius: 8px;
+            padding: 2rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .file-upload:hover {
+            border-color: #4f46e5;
+            background: #f8fafc;
+        }
+
+        .results-area {
+            margin-top: 2rem;
+            padding: 1.5rem;
+            background: #f8fafc;
+            border-radius: 8px;
+            border-left: 4px solid #4f46e5;
+            display: none;
+        }
+
+        .results-area.show {
+            display: block;
+            animation: slideIn 0.5s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .sentiment-result {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .sentiment-badge {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.875rem;
+        }
+
+        .sentiment-positive {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .sentiment-negative {
+            background: #fef2f2;
+            color: #dc2626;
+        }
+
+        .sentiment-neutral {
+            background: #f3f4f6;
+            color: #374151;
+        }
+
+        /* Dashboard */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .chart-container {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .chart-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            color: #1f2937;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #4f46e5;
+        }
+
+        .stat-label {
+            color: #6b7280;
+            font-size: 0.875rem;
+            margin-top: 0.5rem;
+        }
+
+        /* About Section */
+        .team-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            margin-top: 3rem;
+        }
+
+        .team-member {
+            text-align: center;
+            background: white;
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .member-avatar {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, #4f46e5, #7c3aed);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1rem;
+            font-size: 1.5rem;
+            color: white;
+            font-weight: 600;
+        }
+
+        /* Contact Form */
+        .contact-form {
+            max-width: 600px;
+            margin: 0 auto;
+            background: white;
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Chatbot */
+        .chatbot {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 1000;
+        }
+
+        .chatbot-toggle {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, #4f46e5, #7c3aed);
+            border: none;
+            border-radius: 50%;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+            box-shadow: 0 4px 20px rgba(79, 70, 229, 0.4);
+            transition: all 0.3s ease;
+        }
+
+        .chatbot-toggle:hover {
+            transform: scale(1.1);
+            box-shadow: 0 6px 25px rgba(79, 70, 229, 0.6);
+        }
+
+        .chatbot-window {
+            position: absolute;
+            bottom: 70px;
+            right: 0;
+            width: 300px;
+            height: 400px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.2);
+            display: none;
+            flex-direction: column;
+        }
+
+        .chatbot-window.show {
+            display: flex;
+            animation: slideUp 0.3s ease;
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .chatbot-header {
+            background: linear-gradient(135deg, #4f46e5, #7c3aed);
+            color: white;
+            padding: 1rem;
+            border-radius: 12px 12px 0 0;
+            font-weight: 600;
+        }
+
+        .chatbot-messages {
+            flex: 1;
+            padding: 1rem;
+            overflow-y: auto;
+        }
+
+        .chatbot-input {
+            padding: 1rem;
+            border-top: 1px solid #e5e7eb;
+        }
+
+        .chatbot-input input {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid #e5e7eb;
+            border-radius: 20px;
+            outline: none;
+        }
+
+        .message {
+            margin-bottom: 1rem;
+            padding: 8px 12px;
+            border-radius: 12px;
+            max-width: 80%;
+        }
+
+        .message.bot {
+            background: #f3f4f6;
+            color: #374151;
+        }
+
+        .message.user {
+            background: #4f46e5;
+            color: white;
+            margin-left: auto;
+        }
+
+        /* Footer */
+        .footer {
+            background: #1f2937;
+            color: white;
+            padding: 3rem 0 1rem;
+            margin-top: 4rem;
+        }
+
+        .footer-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .footer-section h3 {
+            margin-bottom: 1rem;
+            color: #4f46e5;
+        }
+
+        .footer-section p,
+        .footer-section a {
+            color: #9ca3af;
+            text-decoration: none;
+            line-height: 1.6;
+        }
+
+        .footer-section a:hover {
+            color: white;
+        }
+
+        .footer-bottom {
+            border-top: 1px solid #374151;
+            padding-top: 1rem;
+            text-align: center;
+            color: #9ca3af;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .nav-menu {
+                display: none;
+            }
+            .mobile-menu-btn {
+                display: block;
+            }
+            .hero h1 { font-size: 2.5rem; }
+            .hero p { font-size: 1.1rem; }
+            .cta-buttons { flex-direction: column; align-items: center; }
+            .features-grid { grid-template-columns: 1fr; }
+            .dashboard-grid { grid-template-columns: 1fr; }
+            .chatbot-window { width: 280px; right: -10px; }
+        }
+
+        /* Emoji Picker Styles */
+        .emoji-picker-btn {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            background: #f3f4f6;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            padding: 4px 8px;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            z-index: 10;
+        }
+
+        .emoji-picker-btn:hover {
+            background: #e5e7eb;
+            transform: scale(1.1);
+        }
+
+        .emoji-picker {
+            position: absolute;
+            top: 40px;
+            right: 8px;
+            background: white;
+            border: 1px solid #d1d5db;
+            border-radius: 12px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+            width: 280px;
+            max-height: 300px;
+            display: none;
+            z-index: 1000;
+            overflow: hidden;
+        }
+
+        .emoji-picker.show {
+            display: block;
+            animation: emojiPickerSlide 0.2s ease;
+        }
+
+        @keyframes emojiPickerSlide {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .emoji-categories {
+            display: flex;
+            background: #f9fafb;
+            border-bottom: 1px solid #e5e7eb;
+            padding: 8px;
+        }
+
+        .emoji-category {
+            background: none;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: background 0.2s ease;
+            flex: 1;
+        }
+
+        .emoji-category:hover {
+            background: #e5e7eb;
+        }
+
+        .emoji-category.active {
+            background: #4f46e5;
+            color: white;
+        }
+
+        .emoji-grid {
+            display: grid;
+            grid-template-columns: repeat(8, 1fr);
+            gap: 4px;
+            padding: 12px;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        .emoji-item {
+            background: none;
+            border: none;
+            padding: 8px;
+            border-radius: 6px;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .emoji-item:hover {
+            background: #f3f4f6;
+            transform: scale(1.2);
+        }
+
+        /* Loading Animation */
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #4f46e5;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+
+    <style>
+        @view-transition { navigation: auto; }
+    </style>
+</head>
+
+<body>
+
+<!-- Navigation -->
+<nav class="navbar">
+    <div class="nav-container">
+        <a href="#" class="logo" id="projectName">Customer Sentiment Watchdog</a>
+        <ul class="nav-menu">
+            <li><a href="#" class="nav-link active" data-page="home">Home</a></li>
+            <li><a href="#" class="nav-link" data-page="features">Features</a></li>
+            <li><a href="#" class="nav-link" data-page="demo">Demo</a></li>
+            <li><a href="#" class="nav-link" data-page="dashboard">Dashboard</a></li>
+            <li><a href="#" class="nav-link" data-page="about">About</a></li>
+            <li><a href="#" class="nav-link" data-page="contact">Contact</a></li>
+        </ul>
+        <button class="mobile-menu-btn">☰</button>
+    </div>
+</nav>
+
+<!-- Main Content -->
+<main class="main-content">
+
+    <!-- HOME PAGE -->
+    <div id="home" class="page active">
+        <section class="hero">
+            <div class="container">
+                <div class="hero-content">
+                    <h1 id="heroTitle">AI-Powered Sentiment Analysis for Support Teams</h1>
+                    <p id="heroDescription">
+                        Transform customer feedback into actionable insights with our advanced sentiment analysis platform.
+                        Monitor YouTube, Google Reviews, and Reddit to understand customer emotions and improve your services.
+                    </p>
+                    <div class="tagline" style="font-size: 1.5rem; margin-bottom: 2rem; font-weight: 600;">
+                        <span id="tagline">Listen Smarter. Respond Better.</span>
+                    </div>
+                    <div class="cta-buttons">
+                        <a href="#" class="btn btn-primary" data-page="demo">Try Demo</a>
+                        <a href="#" class="btn btn-secondary" data-page="features">Learn More</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="content-section">
+            <div class="container">
+                <h2 class="section-title">Why Choose Sentiment Watchdog?</h2>
+                <div class="features-grid">
+                    <div class="feature-card">
+                        <div class="feature-icon"> 🎯 </div>
+                        <h3>Real-time Analysis</h3>
+                        <p>Monitor customer sentiment across multiple platforms in real-time with instant alerts and notifications.</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon"> 🌍 </div>
+                        <h3>Multilingual Support</h3>
+                        <p>Analyze sentiment in multiple languages to understand your global customer base better.</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon"> 📊 </div>
+                        <h3>Advanced Analytics</h3>
+                        <p>Get detailed insights with department-wise analytics and comprehensive sentiment reports.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- FEATURES PAGE -->
+    <div id="features" class="page">
+        <section class="content-section">
+            <div class="container">
+                <h2 class="section-title">Powerful Features</h2>
+                <div class="features-grid">
+                    <div class="feature-card">
+                        <div class="feature-icon"> 📝 </div>
+                        <h3>Text &amp; File Analysis</h3>
+                        <p>Analyze sentiment from text input, CSV files, or direct video links from YouTube and social media platforms.</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon"> 🌐 </div>
+                        <h3>Multilingual Detection</h3>
+                        <p>Support for multiple languages with accurate sentiment detection across different cultural contexts.</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon"> 🏢 </div>
+                        <h3>Department Analytics</h3>
+                        <p>Break down sentiment by department - billing, delivery, support, and more for targeted improvements.</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon"> 📈 </div>
+                        <h3>Real-time Dashboard</h3>
+                        <p>Interactive charts showing positive, negative, and neutral sentiment trends over time.</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon"> 🚨 </div>
+                        <h3>Keyword Alerts</h3>
+                        <p>Set up alerts for critical keywords like "refund", "cancel", "worst" to catch issues early.</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon"> 🤖 </div>
+                        <h3>AI Summary</h3>
+                        <p>Get AI-generated summaries of customer feedback with actionable recommendations.</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon"> 💬 </div>
+                        <h3>Slack/Teams Integration</h3>
+                        <p>Receive instant notifications in your team communication channels when sentiment changes.</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon"> 🎤 </div>
+                        <h3>Voice Input &amp; Analysis</h3>
+                        <p>Record voice directly through microphone or upload audio files. Our AI converts speech to text and analyzes sentiment from voice recordings, calls, and audio feedback.</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon"> 🖼️ </div>
+                        <h3>Image OCR</h3>
+                        <p>Extract text from screenshots and images to analyze sentiment from visual feedback.</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon"> 😊 </div>
+                        <h3>Emotion Detection</h3>
+                        <p>Detect specific emotions like happiness, sadness, anger, and disappointment with intensity levels.</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon"> 🤖 </div>
+                        <h3>AI Assistant</h3>
+                        <p>Interactive chatbot that explains results and helps you understand sentiment analysis insights.</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon"> 📺 </div>
+                        <h3>YouTube Engagement Analysis</h3>
+                        <p>Analyze YouTube videos by URL to extract emoji reactions, view counts, like/dislike ratios, and comment sentiment for comprehensive engagement insights.</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon"> ☁️ </div>
+                        <h3>Cloud Integration</h3>
+                        <p>Seamless integration with cloud platforms for scalable sentiment analysis processing.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- DEMO PAGE -->
+    <div id="demo" class="page">
+        <section class="demo-section">
+            <div class="container">
+                <h2 class="section-title">Try Our Sentiment Analysis</h2>
+                <div class="demo-container">
+
+                    <!-- YouTube analysis -->
+                    <div class="input-group">
+                        <label for="youtubeUrl">YouTube Video Link</label>
+                        <input type="text" id="youtubeUrl" placeholder="Paste YouTube video link here..." />
+                        <button type="button" id="analyzeYoutubeBtn" class="btn btn-secondary" style="margin-top:10px;">
+                            Analyze YouTube Video
+                        </button>
+                    </div>
+
+                    <!-- Main form (text + emoji + file + voice) -->
+                    <form action="/analyze" method="POST" id="analysisForm">
+                        <!-- Text + emoji picker -->
+                        <div class="input-group">
+                            <label for="textInput">Paste Customer Comments or Links</label>
+                            <div style="position: relative;">
+                                <textarea name="textInput" id="textInput" rows="4"
+                                          placeholder="Enter customer feedback, YouTube links, or Reddit URLs here..."></textarea>
+                                <button type="button" class="emoji-picker-btn" id="emojiBtn">😊</button>
+                                <div class="emoji-picker" id="emojiPicker">
+                                    <div class="emoji-categories">
+                                        <button type="button" class="emoji-category active" data-category="faces">😊</button>
+                                        <button type="button" class="emoji-category" data-category="gestures">🤝</button>
+                                        <button type="button" class="emoji-category" data-category="hearts">❤️</button>
+                                        <button type="button" class="emoji-category" data-category="objects">🎉</button>
+                                    </div>
+                                    <div class="emoji-grid" id="emojiGrid"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- File upload UI (kept design) -->
+                        <div class="input-group">
+                            <label for="fileInput">Upload Feedback File or Audio (Optional)</label>
+                            <div id="fileUpload" class="file-upload">
+                                <p>📁 Drag &amp; drop a CSV, TXT, or audio file here, or click to browse.</p>
+                            </div>
+                            <input type="file" id="fileInput" style="display:none;" accept=".txt,.csv,audio/*">
+                        </div>
+
+                        <!-- Voice recording UI -->
+                        <div class="input-group">
+                            <label>Voice Input (Optional)</label>
+                            <div style="display:flex; flex-direction:column; gap:0.75rem;">
+                                <button type="button" id="recordBtn" class="btn btn-secondary" style="align-self:flex-start;">
+                                    <span id="recordText">Start Recording</span>
+                                </button>
+                                <div id="recordingStatus" style="display:none; font-size:0.9rem; color:#6b7280;">
+                                    Recording... <span id="recordingTime">0:00</span>
+                                </div>
+                                <div id="audioPlayback" style="display:none;">
+                                    <p style="margin-bottom:0.5rem; color:#374151;">Recorded Audio:</p>
+                                    <audio controls></audio>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Analyze button -->
+                        <button type="submit" class="btn btn-primary" id="analyzeBtn" style="margin-top:10px;">
+                            Analyze Sentiment
+                        </button>
+                    </form>
+
+                    <!-- Results -->
+                    <div id="results" class="results-area">
+                        <div id="sentimentResults"></div>
+                        <div id="emotionSummary" style="margin-top: 1rem;"></div>
+                        <div id="engagementMetrics" style="margin-top: 1rem;"></div>
+                        <div id="emojiAnalysis" style="margin-top: 1rem;"></div>
+                        <div id="keywordAlerts" style="margin-top: 1rem;"></div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- DASHBOARD PAGE -->
+    <div id="dashboard" class="page">
+        <section class="content-section">
+            <div class="container">
+                <h2 class="section-title">Sentiment Dashboard</h2>
+
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-number">0</div>
+                        <div class="stat-label">Total Feedback Items</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number">0%</div>
+                        <div class="stat-label">Positive Sentiment</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number">0%</div>
+                        <div class="stat-label">Neutral Sentiment</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number">0%</div>
+                        <div class="stat-label">Negative Sentiment</div>
+                    </div>
+                </div>
+
+                <div class="dashboard-grid">
+                    <div class="chart-container">
+                        <h3 class="chart-title">Overall Sentiment Trend</h3>
+                        <div style="height:300px;">
+                            <canvas id="trendChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="chart-container">
+                        <h3 class="chart-title">Sentiment Distribution</h3>
+                        <div style="height:300px;">
+                            <canvas id="pieChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="chart-container">
+                        <h3 class="chart-title">Department Sentiment Overview</h3>
+                        <div style="height:300px;">
+                            <canvas id="departmentChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- ABOUT PAGE -->
+    <div id="about" class="page">
+        <section class="content-section">
+            <div class="container">
+                <h2 class="section-title">About Customer Sentiment Watchdog</h2>
+                <div style="max-width: 800px; margin: 0 auto; text-align: center; margin-bottom: 3rem;">
+                    <p style="font-size: 1.1rem; line-height: 1.8; color: #6b7280;">
+                        Customer Sentiment Watchdog is an innovative AI-powered platform designed to help businesses understand and respond to customer emotions more effectively. By analyzing feedback from multiple sources including YouTube, Google Reviews, and Reddit, we provide actionable insights that drive customer satisfaction and business growth.
+                    </p>
+                </div>
+                <h3 style="text-align: center; margin-bottom: 2rem; font-size: 2rem; color: #1f2937;">Our Mission</h3>
+                <div style="max-width: 600px; margin: 0 auto; text-align: center;">
+                    <p style="font-size: 1.1rem; line-height: 1.8; color: #6b7280;">
+                        We believe that understanding customer emotions is the key to building better products and services. Our mission is to make advanced sentiment analysis accessible to businesses of all sizes, helping them turn customer feedback into actionable insights that drive growth and satisfaction.
+                    </p>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- CONTACT PAGE -->
+    <div id="contact" class="page">
+        <section class="content-section">
+            <div class="container">
+                <h2 class="section-title">Get in Touch</h2>
+                <div class="contact-form">
+                    <form id="contactForm">
+                        <div class="input-group">
+                            <label for="contactName">Name</label>
+                            <input type="text" id="contactName" required>
+                        </div>
+                        <div class="input-group">
+                            <label for="contactEmail">Email</label>
+                            <input type="email" id="contactEmail" required>
+                        </div>
+                        <div class="input-group">
+                            <label for="contactMessage">Message</label>
+                            <textarea id="contactMessage" rows="5" required></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary" style="width: 100%;">Send Message</button>
+                    </form>
+                    <div style="margin-top: 2rem; text-align: center; padding-top: 2rem; border-top: 1px solid #e5e7eb;">
+                        <h3 style="margin-bottom: 1rem;">Contact Information</h3>
+                        <p style="margin-bottom: 0.5rem;"><strong>Email:</strong> <span id="contactEmailDisplay">support@sentimentwatchdog.com</span></p>
+                        <p style="margin-bottom: 0.5rem;"><strong>Address:</strong> <span id="companyAddress">123 Tech Street, Innovation City, IC 12345</span></p>
+                        <div style="margin-top: 1rem;">
+                            <a href="#" style="margin: 0 0.5rem; color: #4f46e5; text-decoration: none;">LinkedIn</a>
+                            <a href="#" style="margin: 0 0.5rem; color: #4f46e5; text-decoration: none;">Twitter</a>
+                            <a href="#" style="margin: 0 0.5rem; color: #4f46e5; text-decoration: none;">GitHub</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+</main>
+
+<!-- CHATBOT -->
+<div class="chatbot">
+    <button class="chatbot-toggle" id="chatbotToggle">🤖</button>
+    <div class="chatbot-window" id="chatbotWindow">
+        <div class="chatbot-header">
+            <div>AI Assistant</div>
+        </div>
+        <div class="chatbot-messages" id="chatbotMessages">
+            <div class="message bot">
+                Hi! I'm your AI assistant. I can help explain sentiment analysis results and answer questions about our platform. How can I help you today?
+            </div>
+        </div>
+        <div class="chatbot-input">
+            <input type="text" id="chatbotInput" placeholder="Type your message...">
+        </div>
+    </div>
+</div>
+
+<!-- FOOTER -->
+<footer class="footer">
+    <div class="container">
+        <div class="footer-content">
+            <div class="footer-section">
+                <h3>Customer Sentiment Watchdog</h3>
+                <p>AI-powered sentiment analysis platform helping businesses understand customer emotions and improve their services through advanced analytics.</p>
+            </div>
+            <div class="footer-section">
+                <h3>Features</h3>
+                <p><a href="#">Real-time Analysis</a></p>
+                <p><a href="#">Multilingual Support</a></p>
+                <p><a href="#">Department Analytics</a></p>
+                <p><a href="#">AI Assistant</a></p>
+            </div>
+            <div class="footer-section">
+                <h3>Resources</h3>
+                <p><a href="#">Documentation</a></p>
+                <p><a href="#">API Reference</a></p>
+                <p><a href="#">Support Center</a></p>
+                <p><a href="#">Blog</a></p>
+            </div>
+            <div class="footer-section">
+                <h3>Company</h3>
+                <p><a href="#" data-page="about">About Us</a></p>
+                <p><a href="#" data-page="contact">Contact</a></p>
+                <p><a href="#">Privacy Policy</a></p>
+                <p><a href="#">Terms of Service</a></p>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>© 2024 Customer Sentiment Watchdog. All rights reserved.</p>
+        </div>
+    </div>
+</footer>
+
+<!-- MAIN SCRIPT -->
+<script>
+    // Default config for Element SDK
+    const defaultConfig = {
+        project_name: "Customer Sentiment Watchdog",
+        tagline: "Listen Smarter. Respond Better.",
+        hero_title: "AI-Powered Sentiment Analysis for Support Teams",
+        hero_description: "Transform customer feedback into actionable insights with our advanced sentiment analysis platform. Monitor YouTube, Google Reviews, and Reddit to understand customer emotions and improve your services.",
+        contact_email: "support@sentimentwatchdog.com",
+        company_address: "123 Tech Street, Innovation City, IC 12345"
+    };
+
+    if (window.elementSdk) {
+        window.elementSdk.init({
+            defaultConfig: defaultConfig,
+            onConfigChange: async (config) => {
+                const projectNameEl = document.getElementById('projectName');
+                if (projectNameEl) projectNameEl.textContent = config.project_name || defaultConfig.project_name;
+
+                const taglineEl = document.getElementById('tagline');
+                if (taglineEl) taglineEl.textContent = config.tagline || defaultConfig.tagline;
+
+                const heroTitleEl = document.getElementById('heroTitle');
+                if (heroTitleEl) heroTitleEl.textContent = config.hero_title || defaultConfig.hero_title;
+
+                const heroDescEl = document.getElementById('heroDescription');
+                if (heroDescEl) heroDescEl.textContent = config.hero_description || defaultConfig.hero_description;
+
+                const contactEmailEl = document.getElementById('contactEmailDisplay');
+                if (contactEmailEl) contactEmailEl.textContent = config.contact_email || defaultConfig.contact_email;
+
+                const companyAddressEl = document.getElementById('companyAddress');
+                if (companyAddressEl) companyAddressEl.textContent = config.company_address || defaultConfig.company_address;
+            },
+            mapToCapabilities: () => ({
+                recolorables: [],
+                borderables: [],
+                fontEditable: undefined,
+                fontSizeable: undefined
+            }),
+            mapToEditPanelValues: (config) => new Map([
+                ["project_name", config.project_name || defaultConfig.project_name],
+                ["tagline", config.tagline || defaultConfig.tagline],
+                ["hero_title", config.hero_title || defaultConfig.hero_title],
+                ["hero_description", config.hero_description || defaultConfig.hero_description],
+                ["contact_email", config.contact_email || defaultConfig.contact_email],
+                ["company_address", config.company_address || defaultConfig.company_address]
+            ])
+        });
+    }
+
+    // Navigation & pages
+    document.addEventListener('DOMContentLoaded', () => {
+        const navLinks = document.querySelectorAll('.nav-link');
+        const pages = document.querySelectorAll('.page');
+        const ctaButtons = document.querySelectorAll('[data-page]');
+        const mobileMenuBtn = document.querySelector('.mobile-menu-btn');
+        const navMenu = document.querySelector('.nav-menu');
+
+        function showPage(pageId) {
+            pages.forEach(p => p.classList.remove('active'));
+            const target = document.getElementById(pageId);
+            if (target) target.classList.add('active');
+
+            navLinks.forEach(l => l.classList.remove('active'));
+            const activeLink = document.querySelector(`.nav-link[data-page="${pageId}"]`);
+            if (activeLink) activeLink.classList.add('active');
+
+            if (window.innerWidth <= 768 && navMenu) {
+                navMenu.style.display = 'none';
+            }
+        }
+
+        let dashboardLoaded = false;
+        function loadDashboard() {
+            if (dashboardLoaded) return;
+            dashboardLoaded = true;
+            if (typeof initCharts === 'function') initCharts();
+        }
+
+        [...navLinks, ...ctaButtons].forEach(el => {
+            el.addEventListener('click', (e) => {
+                const pageId = el.getAttribute('data-page');
+                if (pageId) {
+                    e.preventDefault();
+                    showPage(pageId);
+                    if (pageId === 'dashboard') loadDashboard();
+                }
+            });
+        });
+
+        if (mobileMenuBtn && navMenu) {
+            mobileMenuBtn.addEventListener('click', () => {
+                if (navMenu.style.display === 'flex') {
+                    navMenu.style.display = 'none';
+                } else {
+                    navMenu.style.display = 'flex';
+                    navMenu.style.flexDirection = 'column';
+                    navMenu.style.gap = '1rem';
+                }
+            });
+        }
+    });
+
+    // Emoji picker
+    const emojiBtn = document.getElementById('emojiBtn');
+    const emojiPicker = document.getElementById('emojiPicker');
+    const emojiGrid = document.getElementById('emojiGrid');
+    const emojiCategories = document.querySelectorAll('.emoji-category');
+    const emojiData = {
+        faces: ['😀','😃','😄','😁','😆','😅','😂','🤣','😊','😇','🙂','🙃','😉','😌','😍','🥰','😘','😗','😙','😚','😋','😛','😝','😜','🤪','🤨','🧐','🤓','😎','🤩','🥳','😏','😒','😞','😔','😟','😕','🙁','☹️','😣','😖','😫','😩','🥺','😢','😭','😤','😠','😡','🤬','🤯','😳','🥵','🥶','😱','😨','😰','😥','😓'],
+        gestures: ['👍','👎','👌','🤌','🤏','✌️','🤞','🤟','🤘','🤙','👈','👉','👆','🖕','👇','☝️','👋','🤚','🖐️','✋','🖖','👏','🙌','🤲','🤝','🙏','✍️','💪','🦾','🦿','🦵','🦶','👂','🦻','👃','🧠','🫀','🫁','🦷','🦴','👀','👁️','👅','👄','💋'],
+        hearts: ['❤️','🧡','💛','💚','💙','💜','🖤','🤍','🤎','💔','❣️','💕','💞','💓','💗','💖','💘','💝','💟','♥️','💌','💤','💢','💣','💥','💦','💨','💫','💬','👁️‍🗨️','🗨️','🗯️','💭','🕳️'],
+        objects: ['🎉','🎊','🎈','🎁','🎀','🎂','🍰','🧁','🍭','🍬','🍫','🍩','🍪','🎵','🎶','🎤','🎧','📱','💻','⌨️','🖥️','🖨️','🖱️','🖲️','💽','💾','💿','📀','🧮','🎥','📹','📷','📸','📼','🔍','🔎','🕯️','💡','🔦','🏮','🪔','📔','📕','📖','📗','📘','📙','📚','📓','📒','📃','📜','📄','📰','🗞️','📑','🔖','🏷️']
+    };
+
+    function insertEmojiAtCursor(emoji) {
+        const textInput = document.getElementById('textInput');
+        if (!textInput) return;
+        const start = textInput.selectionStart;
+        const end = textInput.selectionEnd;
+        const text = textInput.value;
+        textInput.value = text.substring(0, start) + emoji + text.substring(end);
+        textInput.focus();
+        textInput.setSelectionRange(start + emoji.length, start + emoji.length);
+    }
+
+    function showEmojiCategory(category) {
+        if (!emojiGrid) return;
+        const emojis = emojiData[category] || [];
+        emojiGrid.innerHTML = '';
+        emojis.forEach(e => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'emoji-item';
+            btn.textContent = e;
+            btn.addEventListener('click', () => {
+                insertEmojiAtCursor(e);
+                emojiPicker.classList.remove('show');
+            });
+            emojiGrid.appendChild(btn);
+        });
+    }
+
+    if (emojiBtn && emojiPicker && emojiGrid) {
+        showEmojiCategory('faces');
+        emojiCategories.forEach(btn => {
+            btn.addEventListener('click', () => {
+                emojiCategories.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                showEmojiCategory(btn.dataset.category);
+            });
+        });
+
+        emojiBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            emojiPicker.classList.toggle('show');
+        });
+
+        document.addEventListener('click', (e) => {
+            if (!emojiPicker.contains(e.target) && e.target !== emojiBtn) {
+                emojiPicker.classList.remove('show');
+            }
+        });
+    }
+
+    // File upload UI (design only)
+    const fileUpload = document.getElementById('fileUpload');
+    const fileInput = document.getElementById('fileInput');
+    if (fileUpload && fileInput) {
+        fileUpload.addEventListener('click', () => fileInput.click());
+        fileInput.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (file) {
+                const icon = file.type.includes('audio') ? '🎵' : '📁';
+                fileUpload.innerHTML = `<p>${icon} Selected: ${file.name}</p>`;
+            }
+        });
+    }
+
+    // Voice recording (UI + audio playback, no backend)
+    const recordBtn = document.getElementById('recordBtn');
+    const recordText = document.getElementById('recordText');
+    const recordingStatus = document.getElementById('recordingStatus');
+    const recordingTime = document.getElementById('recordingTime');
+    const audioPlayback = document.getElementById('audioPlayback');
+    let mediaRecorder, recordingInterval, recordingStartTime, isRecording = false;
+
+    if (recordBtn) {
+        recordBtn.addEventListener('click', async () => {
+            if (!isRecording) {
+                try {
+                    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                    mediaRecorder = new MediaRecorder(stream);
+                    const chunks = [];
+                    mediaRecorder.ondataavailable = e => chunks.push(e.data);
+                    mediaRecorder.onstop = () => {
+                        const blob = new Blob(chunks, { type: 'audio/wav' });
+                        const url = URL.createObjectURL(blob);
+                        const audio = audioPlayback.querySelector('audio');
+                        audio.src = url;
+                        audioPlayback.style.display = 'block';
+                        stream.getTracks().forEach(t => t.stop());
+                    };
+                    mediaRecorder.start();
+                    isRecording = true;
+                    recordText.textContent = 'Stop Recording';
+                    recordingStatus.style.display = 'block';
+                    recordingStartTime = Date.now();
+                    recordingInterval = setInterval(() => {
+                        const elapsed = Math.floor((Date.now() - recordingStartTime) / 1000);
+                        const m = Math.floor(elapsed / 60);
+                        const s = elapsed % 60;
+                        recordingTime.textContent = `${m}:${s.toString().padStart(2, '0')}`;
+                    }, 1000);
+                } catch (err) {
+                    showMessage('Microphone access denied. Please allow microphone access to record audio.', 'error');
+                }
+            } else {
+                mediaRecorder.stop();
+                isRecording = false;
+                recordText.textContent = 'Start Recording';
+                recordingStatus.style.display = 'none';
+                clearInterval(recordingInterval);
+            }
+        });
+    }
+
+    // Toast
+    function showMessage(msg, type) {
+        const toast = document.createElement('div');
+        toast.style.cssText = `
+            position: fixed;
+            top: 100px;
+            right: 20px;
+            background: ${type === 'success' ? '#10b981' : '#ef4444'};
+            color: #fff;
+            padding: 1rem 1.5rem;
+            border-radius: 8px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+            z-index: 10000;
+        `;
+        toast.textContent = msg;
+        document.body.appendChild(toast);
+        setTimeout(() => toast.remove(), 3000);
+    }
+
+    // Contact form
+    const contactForm = document.getElementById('contactForm');
+    if (contactForm) {
+        contactForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const name = document.getElementById('contactName').value.trim();
+            const email = document.getElementById('contactEmail').value.trim();
+            const message = document.getElementById('contactMessage').value.trim();
+            if (!name || !email || !message) {
+                showMessage('Please fill in all fields.', 'error');
+                return;
+            }
+            showMessage('Thank you for your message! We\'ll get back to you soon.', 'success');
+            contactForm.reset();
+        });
+    }
+
+    // Chatbot
+    const chatbotToggle = document.getElementById('chatbotToggle');
+    const chatbotWindow = document.getElementById('chatbotWindow');
+    const chatbotInput = document.getElementById('chatbotInput');
+    const chatbotMessages = document.getElementById('chatbotMessages');
+
+    if (chatbotToggle && chatbotWindow) {
+        chatbotToggle.addEventListener('click', () => {
+            chatbotWindow.classList.toggle('show');
+        });
+    }
+
+    function addChatMessage(message, sender) {
+        if (!chatbotMessages) return;
+        const div = document.createElement('div');
+        div.className = `message ${sender}`;
+        div.textContent = message;
+        chatbotMessages.appendChild(div);
+        chatbotMessages.scrollTop = chatbotMessages.scrollHeight;
+    }
+
+    if (chatbotInput) {
+        chatbotInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                const msg = chatbotInput.value.trim();
+                if (!msg) return;
+                addChatMessage(msg, 'user');
+                chatbotInput.value = '';
+                setTimeout(() => {
+                    const responses = [
+                        "I can help you understand sentiment analysis results. What specific aspect would you like to know more about?",
+                        "Our platform analyzes emotions like happiness, sadness, anger, and more. Would you like to see a demo?",
+                        "Sentiment analysis helps identify customer satisfaction trends. Is there a particular feature you're interested in?",
+                        "I can explain how our AI processes customer feedback. What questions do you have?",
+                        "Our multilingual support covers over 50 languages. Would you like to know more about our capabilities?"
+                    ];
+                    const r = responses[Math.floor(Math.random() * responses.length)];
+                    addChatMessage(r, 'bot');
+                }, 1000);
+            }
+        });
+    }
+
+    // Dashboard charts
+    function initCharts() {
+        fetch('/dashboard_data')
+            .then(res => res.json())
+            .then(data => {
+                const positive = data.Positive || 0;
+                const neutral  = data.Neutral || 0;
+                const negative = data.Negative || 0;
+                const total = data.total || (positive + neutral + negative) || 1;
+
+                const statNumbers = document.querySelectorAll('.stat-card .stat-number');
+                if (statNumbers.length >= 4) {
+                    statNumbers[0].textContent = total;
+                    statNumbers[1].textContent = Math.round((positive / total) * 100) + '%';
+                    statNumbers[2].textContent = Math.round((neutral / total) * 100) + '%';
+                    statNumbers[3].textContent = Math.round((negative / total) * 100) + '%';
+                }
+
+                const trendCtx = document.getElementById('trendChart');
+                if (trendCtx) {
+                    new Chart(trendCtx, {
+                        type: 'line',
+                        data: {
+                            labels: ['Positive', 'Neutral', 'Negative'],
+                            datasets: [{
+                                label: 'Trend',
+                                data: [positive, neutral, negative],
+                                borderColor: '#4f46e5',
+                                backgroundColor: 'rgba(79,70,229,0.2)',
+                                fill: true,
+                                tension: 0.4
+                            }]
+                        },
+                        options: { responsive: true, maintainAspectRatio: false }
+                    });
+                }
+
+                const pieCtx = document.getElementById('pieChart');
+                if (pieCtx) {
+                    new Chart(pieCtx, {
+                        type: 'doughnut',
+                        data: {
+                            labels: ['Positive', 'Neutral', 'Negative'],
+                            datasets: [{
+                                data: [positive, neutral, negative],
+                                backgroundColor: ['#10b981', '#6b7280', '#ef4444']
+                            }]
+                        },
+                        options: { responsive: true, maintainAspectRatio: false }
+                    });
+                }
+
+                const deptCtx = document.getElementById('departmentChart');
+                if (deptCtx) {
+                    new Chart(deptCtx, {
+                        type: 'bar',
+                        data: {
+                            labels: ['Positive', 'Neutral', 'Negative'],
+                            datasets: [{
+                                label: 'Sentiment Count',
+                                data: [positive, neutral, negative],
+                                backgroundColor: ['#10b981', '#6b7280', '#ef4444']
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            scales: { y: { beginAtZero: true } }
+                        }
+                    });
+                }
+            })
+            .catch(err => console.error('Dashboard error:', err));
+    }
+
+    // YouTube & text sentiment (real backend)
+// YouTube & text + FILE sentiment (real backend)
+document.addEventListener('DOMContentLoaded', () => {
+    const ytBtn = document.getElementById('analyzeYoutubeBtn');
+    const ytInput = document.getElementById('youtubeUrl');
+    const resultsDiv = document.getElementById('results');
+    const sentimentResults = document.getElementById('sentimentResults');
+    const emotionSummary = document.getElementById('emotionSummary');
+    const engagementMetrics = document.getElementById('engagementMetrics');
+    const emojiAnalysis = document.getElementById('emojiAnalysis');
+    const keywordAlerts = document.getElementById('keywordAlerts');
+    const textInput = document.getElementById('textInput');
+    const analysisForm = document.getElementById('analysisForm');
+    const analyzeBtn = document.getElementById('analyzeBtn');
+    const fileInput = document.getElementById('fileInput');
+
+    /* ========================= 🔹 Helper: Reset result panels ========================= */
+    function resetResultPanels() {
+        if (!resultsDiv) return;
+        resultsDiv.classList.add('show');
+        resultsDiv.scrollIntoView({ behavior: 'smooth' });
+
+        if (sentimentResults) sentimentResults.innerHTML = '';
+        if (emotionSummary) emotionSummary.innerHTML = '';
+        if (engagementMetrics) engagementMetrics.innerHTML = '';
+        if (emojiAnalysis) emojiAnalysis.innerHTML = '';
+        if (keywordAlerts) keywordAlerts.innerHTML = '';
+    }
+
+    /* ============================ 🎥 YOUTUBE ANALYSIS ============================ */
+    if (ytBtn && ytInput && resultsDiv) {
+        ytBtn.addEventListener('click', async () => {
+            const url = ytInput.value.trim();
+            if (!url) {
+                showMessage('Please enter a YouTube link!', 'error');
+                return;
+            }
+
+            resetResultPanels();
+            if (sentimentResults) {
+                sentimentResults.innerHTML = '<p>⏳ Fetching YouTube comments...</p>';
+            }
+
+            try {
+                const response = await fetch('/analyze_youtube', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ video_url: url })
+                });
+                const data = await response.json();
+
+                if (data.error) {
+                    sentimentResults.innerHTML = `<p style="color:red;">${data.error}</p>`;
+                    return;
+                }
+
+                // Overall sentiment badge
+                const overall = (data.overall_sentiment || '').toString();
+                const overallClass = `sentiment-${overall.toLowerCase() || 'neutral'}`;
+
+                sentimentResults.innerHTML = `
+                    <div class="sentiment-result">
+                        <span class="sentiment-badge ${overallClass}">
+                            ${overall.toUpperCase()}
+                        </span>
+                        <span style="margin-left:1rem;">YouTube Video Sentiment</span>
+                    </div>
+                `;
+
+                // Engagement metrics
+                if (engagementMetrics) {
+                    engagementMetrics.innerHTML = `
+                        <h4>YouTube Engagement Metrics</h4>
+                        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1rem;margin:1rem 0;">
+                            <div style="text-align:center;padding:1rem;background:#f8fafc;border-radius:8px;">
+                                <div style="font-size:1.5rem;font-weight:700;color:#4f46e5;">${data.likes.toLocaleString()}</div>
+                                <div style="font-size:0.875rem;color:#6b7280;">Likes</div>
+                            </div>
+                            <div style="text-align:center;padding:1rem;background:#f8fafc;border-radius:8px;">
+                                <div style="font-size:1.5rem;font-weight:700;color:#10b981;">${data.total_comments.toLocaleString()}</div>
+                                <div style="font-size:0.875rem;color:#6b7280;">Comments Analyzed</div>
+                            </div>
+                            <div style="text-align:center;padding:1rem;background:#f8fafc;border-radius:8px;">
+                                <div style="font-size:1.5rem;font-weight:700;color:#f59e0b;">${data.positive}</div>
+                                <div style="font-size:0.875rem;color:#6b7280;">Positive</div>
+                            </div>
+                            <div style="text-align:center;padding:1rem;background:#f8fafc;border-radius:8px;">
+                                <div style="font-size:1.5rem;font-weight:700;color:#6b7280;">${data.neutral}</div>
+                                <div style="font-size:0.875rem;color:#6b7280;">Neutral</div>
+                            </div>
+                            <div style="text-align:center;padding:1rem;background:#f8fafc;border-radius:8px;">
+                                <div style="font-size:1.5rem;font-weight:700;color:#ef4444;">${data.negative}</div>
+                                <div style="font-size:0.875rem;color:#6b7280;">Negative</div>
+                            </div>
+                        </div>
+                    `;
+                }
+
+                // Sample comments block (kept as "emojiAnalysis" section)
+                if (emojiAnalysis) {
+                    emojiAnalysis.innerHTML = `
+                        <h4>Sample Top Comments</h4>
+                        ${data.comments.map(c => `
+                            <div style="margin-bottom:10px;padding:10px;background:#f1f5f9;border-left:4px solid #4f46e5;">
+                                <p>${c.text}</p>
+                                <small>❤️ ${c.likes} Likes — <b>${c.sentiment}</b> (Polarity: ${c.polarity})</small>
+                            </div>
+                        `).join('')}
+                    `;
+                }
+
+                if (keywordAlerts) {
+                    keywordAlerts.innerHTML = `
+                        <h4>Key Insight</h4>
+                        <p>Overall sentiment for this video is <strong>${overall}</strong>. Monitor comments for shifts in sentiment over time.</p>
+                    `;
+                }
+            } catch (error) {
+                if (sentimentResults) {
+                    sentimentResults.innerHTML = `<p style="color:red;">Error: ${error}</p>`;
+                }
+            }
+        });
+    }
+
+    /* ======================= 📁 FILE SENTIMENT (CSV/TXT) ======================= */
+    async function analyzeFileSentiment(file) {
+        resetResultPanels();
+        if (sentimentResults) {
+            sentimentResults.innerHTML = '<p>⏳ Analyzing file sentiment...</p>';
+        }
+
+        try {
+            const formData = new FormData();
+            formData.append('file', file);
+
+            const response = await fetch('/analyze_file', {
+                method: 'POST',
+                body: formData
+            });
+            const data = await response.json();
+
+            if (data.error) {
+                if (sentimentResults) {
+                    sentimentResults.innerHTML = `<p style="color:red;">${data.error}</p>`;
+                }
+                return;
+            }
+
+            const total = data.total || 0;
+            const positive = data.positive || 0;
+            const neutral = data.neutral || 0;
+            const negative = data.negative || 0;
+
+            // Summary only (per your choice: Option B)
+            if (sentimentResults) {
+                sentimentResults.innerHTML = `
+                    <h3>File Analysis Summary</h3>
+                    <p><strong>Total Comments:</strong> ${total}</p>
+                    <p><strong>Positive:</strong> ${positive}</p>
+                    <p><strong>Neutral:</strong> ${neutral}</p>
+                    <p><strong>Negative:</strong> ${negative}</p>
+                `;
+            }
+
+            if (emotionSummary) {
+                emotionSummary.innerHTML = `
+                    <h4>Insight</h4>
+                    <p>This file shows an overall mix of sentiments across all comments. Use the CSV download below to inspect each comment's polarity and sentiment.</p>
+                `;
+            }
+
+            // Create downloadable CSV from results
+            if (Array.isArray(data.results) && data.results.length > 0 && keywordAlerts) {
+                let csv = 'Comment,Polarity,Sentiment\n';
+                data.results.forEach(row => {
+                    const txt = (row.text || '').replace(/"/g, '""'); // escape quotes
+                    csv += `"${txt}",${row.polarity},${row.sentiment}\n`;
+                });
+
+                const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+                const url = URL.createObjectURL(blob);
+
+                keywordAlerts.innerHTML = '';
+                const link = document.createElement('a');
+                link.href = url;
+                link.download = 'sentiment_results.csv';
+                link.textContent = 'Download CSV with Sentiment Results';
+                link.style.display = 'inline-block';
+                link.style.marginTop = '1rem';
+                link.style.color = '#4f46e5';
+                link.style.textDecoration = 'underline';
+
+                keywordAlerts.appendChild(link);
+            }
+        } catch (error) {
+            if (sentimentResults) {
+                sentimentResults.innerHTML = `<p style="color:red;">Error: ${error}</p>`;
+            }
+        }
+    }
+
+    /* ======================= ✍️ TEXT SENTIMENT (/analyze_ajax) ======================= */
+    if (analysisForm && textInput && resultsDiv && sentimentResults) {
+        analysisForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const text = textInput.value.trim();
+            const file = fileInput && fileInput.files[0];
+
+            if (!text && !file) {
+                showMessage('Please enter some text or upload a file.', 'error');
+                return;
+            }
+
+            resetResultPanels();
+            if (sentimentResults) {
+                sentimentResults.innerHTML = '<p>⏳ Analyzing sentiment...</p>';
+            }
+
+            if (analyzeBtn) {
+                analyzeBtn.innerHTML = '<span class="loading"></span> Analyzing...';
+                analyzeBtn.disabled = true;
+            }
+
+            try {
+                // If a file is uploaded, we prioritize file analysis
+                if (file) {
+                    await analyzeFileSentiment(file);
+                    return; // Skip text-only logic
+                }
+
+                // Text-only sentiment
+                const response = await fetch('/analyze_ajax', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ textInput: text })
+                });
+                const data = await response.json();
+
+                if (data.error) {
+                    sentimentResults.innerHTML = `<p style="color:red;">${data.error}</p>`;
+                } else {
+                    let colorClass = 'sentiment-neutral';
+                    if (data.sentiment === 'Positive') colorClass = 'sentiment-positive';
+                    else if (data.sentiment === 'Negative') colorClass = 'sentiment-negative';
+
+                    const polarity = data.polarity;
+                    let emotion = 'neutral';
+                    if (polarity > 0.5) emotion = 'very happy / delighted';
+                    else if (polarity > 0.2) emotion = 'happy / satisfied';
+                    else if (polarity < -0.5) emotion = 'very angry / frustrated';
+                    else if (polarity < -0.2) emotion = 'unhappy / disappointed';
+
+                    const intensity = Math.min(5, Math.max(1, Math.round(Math.abs(polarity) * 5)));
+
+                    sentimentResults.innerHTML = `
+                        <h3>Analysis Results</h3>
+                        <div class="sentiment-result">
+                            <span class="sentiment-badge ${colorClass}">${data.sentiment.toUpperCase()}</span>
+                            <span style="margin-left:1rem;">Polarity: ${data.polarity}</span>
+                            <span style="margin-left:1rem;color:#6b7280;">Source: Text Input</span>
+                        </div>
+                        <p style="color:#6b7280;">"${data.text}"</p>
+                    `;
+
+                    if (emotionSummary) {
+                        emotionSummary.innerHTML = `
+                            <h4>Emotion Analysis</h4>
+                            <p>Primary emotion detected: <strong>${emotion}</strong></p>
+                            <p>Intensity level: <strong>${intensity}/5</strong></p>
+                        `;
+                    }
+
+                    if (keywordAlerts) {
+                        keywordAlerts.innerHTML = `
+                            <h4>Key Insight</h4>
+                            <p>This feedback shows <strong>${data.sentiment.toLowerCase()}</strong> sentiment with <strong>${emotion}</strong> emotional tone.</p>
+                            <p><strong>Recommendation:</strong> Use this insight to improve customer experience and address concerns accordingly.</p>
+                        `;
+                    }
+                }
+            } catch (error) {
+                sentimentResults.innerHTML = `<p style="color:red;">Error: ${error}</p>`;
+            } finally {
+                if (analyzeBtn) {
+                    analyzeBtn.innerHTML = 'Analyze Sentiment';
+                    analyzeBtn.disabled = false;
+                }
+            }
+        });
+    }
+});
+</script>
+
+<!-- (Optional) Cloudflare snippet from original, cleaned -->
+<script>
+(function () {
+    function c() {
+        var b = a.contentDocument || a.contentWindow.document;
+        if (b) {
+            var d = b.createElement('script');
+            d.innerHTML = "window.__CF$cv$params={r:'998d06a743247f8a',t:'MTc2MjE4NTAxMi4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";
+            b.getElementsByTagName('head')[0].appendChild(d);
+        }
+    }
+
+    if (document.body) {
+        var a = document.createElement('iframe');
+        a.height = 1;
+        a.width = 1;
+        a.style.position = 'absolute';
+        a.style.top = 0;
+        a.style.left = 0;
+        a.style.border = 'none';
+        a.style.visibility = 'hidden';
+        document.body.appendChild(a);
+
+        if ('loading' !== document.readyState) c();
+        else if (window.addEventListener) document.addEventListener('DOMContentLoaded', c);
+        else {
+            var e = document.onreadystatechange || function () { };
+            document.onreadystatechange = function (b) {
+                e(b);
+                if ('loading' !== document.readyState) {
+                    document.onreadystatechange = e;
+                    c();
+                }
+            }
+        }
+    }
+})();
+</script>
+
+</body>
+</html>

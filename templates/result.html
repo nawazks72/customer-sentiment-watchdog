@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Sentiment Result</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f3f4f6;
+      padding: 40px;
+    }
+    .container {
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      max-width: 600px;
+      margin: auto;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+    h2 { color: #4f46e5; }
+    .positive { color: #16a34a; }
+    .negative { color: #dc2626; }
+    .neutral { color: #6b7280; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>Sentiment Analysis Result</h2>
+    <p><strong>Input Text:</strong> {{ text }}</p>
+    <p><strong>Polarity Score:</strong> {{ polarity }}</p>
+    <p><strong>Sentiment:</strong>
+      <span class="{{ sentiment|lower }}">{{ sentiment }}</span>
+    </p>
+    <a href="/">← Go Back</a>
+  </div>
+</body>
+</html>
