@@ -8,11 +8,15 @@ import sqlite3
 import os
 from googleapiclient.discovery import build
 import csv
+from dotenv import load_dotenv
+
+load_dotenv()
 
 # ---------------------------------------------------------
 # 🔑 YouTube API Key
 # ---------------------------------------------------------
-YOUTUBE_API_KEY = "AIzaSyAiv2z6e8i4QsDBo6p9lgH3vmb9YVYx-fM"
+# ---------------------------------------------------------
+YOUTUBE_API_KEY = os.getenv("YOUTUBE_API_KEY")
 
 app = Flask(__name__)
 
